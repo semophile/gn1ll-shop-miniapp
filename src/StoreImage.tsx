@@ -1,0 +1,5 @@
+import { useEffect,useState,type ImgHTMLAttributes,type AnchorHTMLAttributes } from 'react';
+import { resolveFile } from './gateway';
+function useFile(source:string){const [state,setState]=useState({source,url:source.startsWith('tgfile:')?'':source});useEffect(()=>{let active=true;resolveFile(source).then(url=>{if(active)setState({source,url});}).catch(()=>{if(active)setState({source,url:''});});return()=>{active=false};},[source]);return state.source===source?state.url:source.startsWith('tgfile:')?'':source;}
+export default function StoreImage({src='',alt='',...props}:ImgHTMLAttributes<HTMLImageElement>){const url=useFile(src);return <img {...props} src={url||undefined} alt={alt} aria-busy={!url&&src.startsWith('tgfile:')?true:undefined}/>;}
+export function FileLink({href='',children,...props}:AnchorHTMLAttributes<HTMLAnchorElement>){const url=useFile(href);return <a {...props} href={url||undefined} aria-disabled={!url||undefined} onClick={e=>{if(!url)e.preventDefault();props.onClick?.(e);}}>{children}</a>;}
